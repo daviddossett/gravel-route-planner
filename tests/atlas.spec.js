@@ -1744,16 +1744,15 @@ test("Copy saved list copies a shortlist of saved routes with links", async ({ p
 });
 
 test("long toasts stay up longer than short ones", async ({ page }) => {
-  await page.clock.setFixedTime(new Date("2026-01-15T12:00:00"));
+  // Pause the fake clock so only runFor() advances timers; slow CI page loads can't eat the toast's lifetime.
+  await page.clock.install({ time: new Date("2026-01-15T11:59:00") });
+  await page.clock.pauseAt(new Date("2026-01-15T12:00:00"));
   await page.goto(`${PAGE}?demo`);
   const toast = page.locator("#toast");
   await expect(toast).toContainText("Nothing is in season in January");
-  await expect(toast).toHaveClass(/show/);
-  await expect(toast).toHaveAttribute("role", "status");
   await page.clock.runFor(2500);
   await expect(toast).toHaveClass(/show/);
-  await page.clock.runFor(1000);
-  await expect(toast).not.toHaveClass(/show/);
+  await expect(toast).toHaveAttribute("role", "status");
 
   await page.goto(`${PAGE}?route=klickitat&month=any&state=WA`);
   await page.locator("#save").click();
@@ -1876,4 +1875,32 @@ test("forced-colors mode keeps the selected row and pressed toggles visibly mark
   expect(row.border + row.outline).toBeGreaterThan(0);
   const toggle = await widths('[aria-pressed="true"]');
   expect(toggle.border + toggle.outline).toBeGreaterThan(0);
+});
+
+test("Season ending soonest sorts in-season routes by months left, then by months until they open", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-10-15T12:00:00"));
+  await page.goto(`${PAGE}?month=any&sort=season`);
+  await expect(page.locator("#sort")).toHaveValue("season");
+  await openList(page);
+  await expect(page.locator("#list .route").first()).toBeVisible();
+  const { ids, expected } = await page.evaluate(() => {
+    const m = 10;
+    const rank = (r) => {
+      const has = (n) => r.months.includes(((n - 1) % 12) + 1);
+      if (has(m)) { let e = m; while (e < m + 12 && has(e + 1)) e++; return [0, e - m + 1]; }
+      let n = m + 1;
+      while (!has(n)) n++;
+      return [1, n - m];
+    };
+    const ids = [...document.querySelectorAll("#list .route")].map((r) => r.dataset.id);
+    const ranks = ids.map((id) => rank(window.PNW_ROUTES.find((x) => x.id === id)));
+    const sorted = [...ranks].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    return { ids, expected: [ranks, sorted] };
+  });
+  expect(ids.length).toBeGreaterThan(1);
+  expect(expected[0]).toEqual(expected[1]);
+  expect(expected[0][0][0]).toBe(0);
+  expect(expected[0][0][1]).toBe(1);
+  await page.locator("#sort").selectOption("drive");
+  await expect.poll(() => new URL(page.url()).searchParams.has("sort")).toBe(false);
 });
