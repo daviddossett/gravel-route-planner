@@ -1305,6 +1305,31 @@ test("elevation profile shows a hover and keyboard readout and Esc hides it with
   await expect(drawer).toHaveClass(/\bopen\b/);
 });
 
+test("route rows show their minimum tire width without horizontal overflow", async ({ page }) => {
+  await page.goto(`${PAGE}?month=any`);
+  await openList(page);
+  const rows = page.locator("#list .route");
+  await expect(rows.first()).toBeVisible();
+  const expected = await page.evaluate(() => Object.fromEntries(window.PNW_ROUTES.map((r) => [r.id, r.tire])));
+  const actual = await rows.evaluateAll((elements) => elements.map((row) => {
+    const tires = row.querySelector(".tires");
+    return {
+      id: row.dataset.id,
+      text: tires?.textContent,
+      overflows: !tires || tires.scrollWidth > tires.clientWidth || row.scrollWidth > row.clientWidth,
+    };
+  }));
+  expect(actual.length).toBeGreaterThan(0);
+  for (const row of actual) {
+    expect(row.text).toBe(`Tires: ${expected[row.id]} mm+`);
+    expect(row.overflows).toBe(false);
+  }
+  const cue = rows.first().locator(".tires");
+  await cue.scrollIntoViewIfNeeded();
+  await expect(cue).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
 test("route rows show each water status in text without horizontal overflow", async ({ page }) => {
   await page.goto(`${PAGE}?month=any`);
   await openList(page);
