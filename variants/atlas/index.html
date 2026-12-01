@@ -562,7 +562,7 @@
 
     <section class="filters" aria-label="Filters">
       <label class="field"><span class="field-head">Search routes</span>
-        <input type="search" id="q" placeholder="Name, town, or area (press /)" aria-keyshortcuts="/" autocomplete="off"></label>
+        <input type="search" id="q" placeholder="Name, town, area, or reward (press /)" aria-keyshortcuts="/" autocomplete="off"></label>
       <div class="field">
         <div class="field-head"><span id="month-label">Riding in</span><output id="month-out"></output></div>
         <div class="months" role="group" aria-labelledby="month-label" id="months"></div>
@@ -870,7 +870,7 @@ addEventListener("DOMContentLoaded", () => {
   // `skip` placeholder
   function matches(r, skip) {
     const q = f.q.trim().toLowerCase();
-    if (q && ![r.name, r.start, r.region, r.area].some((t) => t && t.toLowerCase().includes(q))) return false;
+    if (q && ![r.name, r.start, r.region, r.area, r.stop].some((t) => t && t.toLowerCase().includes(q))) return false;
     if (f.month && !r.months.includes(f.month)) return false;
     if (skip !== "state" && f.state !== "all" && r.state !== f.state) return false;
     if (savedOnly && !saved.has(r.id)) return false;

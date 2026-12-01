@@ -558,6 +558,22 @@ test("search also matches a route's area", async ({ page }) => {
   await expect(rows.first()).toContainText("Mary's Peak Backside");
 });
 
+test("search also matches reward stops", async ({ page }) => {
+  await page.goto(`${PAGE}?month=any`);
+  await openList(page);
+  const rows = page.locator("#list .route");
+  const box = page.getByRole("searchbox", { name: "Search routes" });
+  await expect(box).toHaveAttribute("placeholder", /reward.*press \//);
+  await box.fill("TAPROOM");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.filter({ hasText: "Gales Creek to Reehers Loop" })).toHaveCount(1);
+  await expect(rows.filter({ hasText: "Capitol Forest Ridge Loop" })).toHaveCount(1);
+  await box.fill("pie");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.filter({ hasText: "Mary's Peak Backside" })).toHaveCount(1);
+  await expect(rows.filter({ hasText: "Big Summit Prairie" })).toHaveCount(1);
+});
+
 test("units toggle shows km and m in filters, list and drawer, and leaves the URL alone", async ({ page }) => {
   await page.goto(`${PAGE}?month=any`);
   await openList(page);
