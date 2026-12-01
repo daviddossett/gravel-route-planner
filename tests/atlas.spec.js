@@ -841,18 +841,27 @@ test("drawer checks the route against my tire width and remembers it", async ({ 
   expect(errors).toEqual([]);
 });
 
-test("drawer downloads an offline ride brief with the pack list", async ({ page }) => {
+test("drawer copies and downloads a ride brief with the surface and pack list", async ({ page, context }) => {
   const errors = watchErrors(page);
-  await page.goto(`${PAGE}?demo`);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto(`${PAGE}?route=gales-creek`);
+  await page.locator("#copy").click();
+  await expect(page.locator("#toast")).toContainText("Ride brief copied");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain('Surface: Hardpack logging roads, some fresh 1" rock');
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.locator("#download-brief").click(),
   ]);
   expect(download.suggestedFilename()).toMatch(/-ride-brief\.txt$/);
   const text = require("fs").readFileSync(await download.path(), "utf8");
+  expect(text).toContain(`${copied}\n\nPack for it:`);
   expect(text).toContain("Pack for it:");
   expect(text).toContain("Signal is spotty");
   expect(text).toContain("Water:");
+  expect(text).toContain("Pass:");
+  expect(text).toContain("Watch for:");
+  expect(text).toContain("Map:");
   await expect(page.locator("#toast")).toContainText("saved");
   expect(errors).toEqual([]);
 });

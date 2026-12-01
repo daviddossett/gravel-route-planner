@@ -1585,7 +1585,7 @@ addEventListener("DOMContentLoaded", () => {
     return `<span class="season-strip" role="img" aria-label="${label}">${cells}</span>`;
   }
   function briefText(r) {
-    return `${r.name} (${r.area}, ${r.state})\n${TYPE[r.type]} · ${r.miles} mi · ${fmt(r.gain)} ft · ${r.gravel}% gravel · ${r.tire}mm+ tires\nEst. riding time: ${hm(rideHours(r))} (${pace} pace)\nStart: ${r.start}\nWater: ${waterLabel[r.water]}. ${r.waterNote}\nPass: ${r.pass || "none"}\nWatch for: ${r.cautions.join("; ")}\nMap: ${shareUrl()}\n(Sample data — verify before riding.)`;
+    return `${r.name} (${r.area}, ${r.state})\n${TYPE[r.type]} · ${r.miles} mi · ${fmt(r.gain)} ft · ${r.gravel}% gravel · ${r.tire}mm+ tires\nSurface: ${r.surface}\nEst. riding time: ${hm(rideHours(r))} (${pace} pace)\nStart: ${r.start}\nWater: ${waterLabel[r.water]}. ${r.waterNote}\nPass: ${r.pass || "none"}\nWatch for: ${r.cautions.join("; ")}\nMap: ${shareUrl()}\n(Sample data — verify before riding.)`;
   }
   function copyBrief(r) { copyText(briefText(r), "Ride brief copied. Go get dusty."); }
   // A plain-text file works with no signal: brief plus pack list, saved to the phone.
