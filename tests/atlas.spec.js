@@ -1728,8 +1728,9 @@ test("Copy saved list copies a shortlist of saved routes with links", async ({ p
 });
 
 test("long toasts stay up longer than short ones", async ({ page }) => {
-  // Drive timers with the fake clock so slow page loads can't eat the toast's lifetime.
-  await page.clock.install({ time: new Date("2026-01-15T12:00:00") });
+  // Pause the fake clock so only runFor() advances timers; slow CI page loads can't eat the toast's lifetime.
+  await page.clock.install({ time: new Date("2026-01-15T11:59:00") });
+  await page.clock.pauseAt(new Date("2026-01-15T12:00:00"));
   await page.goto(`${PAGE}?demo`);
   const toast = page.locator("#toast");
   await expect(toast).toContainText("Nothing is in season in January");
