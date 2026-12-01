@@ -558,6 +558,22 @@ test("search also matches a route's area", async ({ page }) => {
   await expect(rows.first()).toContainText("Mary's Peak Backside");
 });
 
+test("search matches apostrophes when they are omitted from the query", async ({ page }) => {
+  await page.goto(`${PAGE}?month=any`);
+  await openList(page);
+  const rows = page.locator("#list .route");
+  const box = page.getByRole("searchbox", { name: "Search routes" });
+
+  await box.fill("mary's peak");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("Mary's Peak Backside");
+  await box.fill("marys peak");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("Mary's Peak Backside");
+  await expect(box).toHaveValue("marys peak");
+  await expect.poll(() => new URL(page.url()).searchParams.get("q")).toBe("marys peak");
+});
+
 test("search also matches reward stops", async ({ page }) => {
   await page.goto(`${PAGE}?month=any`);
   await openList(page);
