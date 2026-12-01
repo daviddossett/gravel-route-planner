@@ -1728,11 +1728,13 @@ test("Copy saved list copies a shortlist of saved routes with links", async ({ p
 });
 
 test("long toasts stay up longer than short ones", async ({ page }) => {
-  await page.clock.setFixedTime(new Date("2026-01-15T12:00:00"));
+  // Pause the fake clock so only runFor() advances timers; slow CI page loads can't eat the toast's lifetime.
+  await page.clock.install({ time: new Date("2026-01-15T11:59:00") });
+  await page.clock.pauseAt(new Date("2026-01-15T12:00:00"));
   await page.goto(`${PAGE}?demo`);
   const toast = page.locator("#toast");
   await expect(toast).toContainText("Nothing is in season in January");
-  await page.waitForTimeout(2500);
+  await page.clock.runFor(2500);
   await expect(toast).toHaveClass(/show/);
   await expect(toast).toHaveAttribute("role", "status");
 
@@ -1741,7 +1743,7 @@ test("long toasts stay up longer than short ones", async ({ page }) => {
   await page.locator("#save").click();
   await expect(toast).toHaveText("Removed from saved.");
   await expect(toast).toHaveClass(/show/);
-  await page.waitForTimeout(2500);
+  await page.clock.runFor(2500);
   await expect(toast).not.toHaveClass(/show/);
 });
 
