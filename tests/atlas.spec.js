@@ -1748,16 +1748,19 @@ test("long toasts stay up longer than short ones", async ({ page }) => {
   await page.goto(`${PAGE}?demo`);
   const toast = page.locator("#toast");
   await expect(toast).toContainText("Nothing is in season in January");
-  await page.waitForTimeout(2500);
   await expect(toast).toHaveClass(/show/);
   await expect(toast).toHaveAttribute("role", "status");
+  await page.clock.runFor(2500);
+  await expect(toast).toHaveClass(/show/);
+  await page.clock.runFor(1000);
+  await expect(toast).not.toHaveClass(/show/);
 
   await page.goto(`${PAGE}?route=klickitat&month=any&state=WA`);
   await page.locator("#save").click();
   await page.locator("#save").click();
   await expect(toast).toHaveText("Removed from saved.");
   await expect(toast).toHaveClass(/show/);
-  await page.waitForTimeout(2500);
+  await page.clock.runFor(2500);
   await expect(toast).not.toHaveClass(/show/);
 });
 
