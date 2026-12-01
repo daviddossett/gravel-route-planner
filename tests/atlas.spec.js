@@ -1748,7 +1748,8 @@ test("long toasts stay up longer than short ones", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-01-15T12:00:00"));
   await page.goto(`${PAGE}?demo`);
   const toast = page.locator("#toast");
-  await expect(toast).toContainText("Nothing is in season in January");
+  await page.locator("#ridden").click();
+  await expect(toast).toHaveText("Marked as ridden. Use Not ridden yet in the list to find something new.");
   await page.waitForTimeout(2500);
   await expect(toast).toHaveClass(/show/);
   await expect(toast).toHaveAttribute("role", "status");
