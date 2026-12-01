@@ -1289,6 +1289,29 @@ test("elevation profile shows a hover and keyboard readout and Esc hides it with
   await expect(drawer).toHaveClass(/\bopen\b/);
 });
 
+test("route rows show each water status in text without horizontal overflow", async ({ page }) => {
+  await page.goto(`${PAGE}?month=any`);
+  await openList(page);
+  const rows = page.locator("#list .route");
+  await expect(rows.first()).toBeVisible();
+  const expected = await page.evaluate(() => Object.fromEntries(window.PNW_ROUTES.map((r) => [r.id, r.water])));
+  const actual = await rows.evaluateAll((elements) => elements.map((row) => {
+    const water = row.querySelector(".water");
+    return { id: row.dataset.id, text: water?.textContent, overflows: water && water.scrollWidth > water.clientWidth };
+  }));
+  const labels = { reliable: "Reliable", limited: "Limited", none: "None" };
+  expect(new Set(actual.map((row) => expected[row.id]))).toEqual(new Set(Object.keys(labels)));
+  for (const row of actual) {
+    expect(row.text).toBe(`Water: ${labels[expected[row.id]]}`);
+    expect(row.overflows).toBe(false);
+  }
+  for (const status of Object.values(labels)) {
+    const water = page.locator("#list .route .water", { hasText: `Water: ${status}` }).first();
+    await water.scrollIntoViewIfNeeded();
+    await expect(water).toBeVisible();
+  }
+});
+
 test("Has water on route hides routes with no water, round-trips through the URL and resets", async ({ page }) => {
   await page.goto(PAGE + "?month=any");
   await openList(page);

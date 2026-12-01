@@ -297,6 +297,7 @@
   .route h2 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.2; }
   .route .where { grid-column: 1; font-size: 13px; color: var(--ink-2); }
   .route .season { grid-column: 1; font-size: 12px; color: var(--ink-2); overflow-wrap: anywhere; }
+  .route .water { grid-column: 1 / -1; font-size: 12px; color: var(--ink-2); overflow-wrap: anywhere; }
   .fun { display: inline-block; font: 700 11px/1 var(--sans); letter-spacing: .02em; padding: 3px 7px 3px; border-radius: 999px; vertical-align: 1px; margin-left: 4px; border: 1px solid currentColor; }
   .fun.f1, .fun.f2 { color: var(--fun-easy); background: var(--fun-easy-bg); }
   .fun.f3 { color: var(--fun-mid); background: var(--fun-mid-bg); }
@@ -1048,7 +1049,8 @@ addEventListener("DOMContentLoaded", () => {
       el.innerHTML = `<h2>${r.name}</h2>
         <div class="nums"><b>${distV(r.miles)}</b> ${distU()} · <b>${elevV(r.gain)}</b> ${elevU()}<br>${r.gravel}% gravel<br>${hm(d.h)} from ${d.from.toUpperCase()}${sortKey === "steep" ? `<br>${climbRateText(r)}` : ""}</div>
         <div class="where">${TYPE[r.type]} · ${r.region}, ${r.state} <span class="fun f${r.difficulty}">${FUN[r.difficulty]}</span>${saved.has(r.id) ? ' <span class="saved-tag">★ Saved</span>' : ""}${ridden.has(r.id) ? ' <span class="saved-tag">✓ Ridden</span>' : ""}${r.pass ? ` <span class="pass-tag" title="Pass needed: ${String(r.pass).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])}"><span aria-hidden="true">🎫</span><span class="sr-only"> Pass needed</span></span>` : ""}${notes[r.id] ? ' <span class="saved-tag" title="Has notes"><span aria-hidden="true">📝</span><span class="sr-only"> Has notes</span></span>' : ""}</div>
-        <div class="season">Season: ${seasonText(r.months)}</div>`;
+        <div class="season">Season: ${seasonText(r.months)}</div>
+        <div class="water">Water: ${waterStatus[r.water]}</div>`;
       el.addEventListener("click", () => select(r.id, true, true));
       el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(r.id, true, true); } });
       el.addEventListener("mouseenter", () => hover(r.id, true));
@@ -1361,7 +1363,8 @@ addEventListener("DOMContentLoaded", () => {
   };
   const compareHTML = (a, b) => `<table><caption class="sr-only">Comparison of ${a.name} and ${b.name}</caption><thead><tr><th scope="col">Compare</th><th scope="col">This route</th><th scope="col">${b.name}</th></tr></thead><tbody>${compareRows(a, b).map(([k, x, y, d]) => `<tr><th scope="row">${k}</th><td${d < 0 ? ' class="better"' : ""}>${x}${d < 0 ? ' <span class="sr-only">(lower)</span>' : ""}</td><td${d > 0 ? ' class="better"' : ""}>${y}${d > 0 ? ' <span class="sr-only">(lower)</span>' : ""}</td></tr>`).join("")}</tbody></table><p class="est">Bold is the lower number. Rough sample data, so treat small gaps as a tie.</p>`;
   const packHTML = (r) => packItems(r).map((t) => `<li>${t}</li>`).join("");
-  const waterLabel = { reliable: "Reliable", limited: "Limited", none: "None — carry it all" };
+  const waterStatus = { reliable: "Reliable", limited: "Limited", none: "None" };
+  const waterLabel = { ...waterStatus, none: "None — carry it all" };
   function openDrawer(r) {
     const d = $("#drawer");
     d.innerHTML = `
