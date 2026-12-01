@@ -1414,6 +1414,7 @@ addEventListener("DOMContentLoaded", () => {
           <dt>Fun type</dt><dd><span class="fun f${r.difficulty}" style="margin:0">${FUN[r.difficulty]}</span></dd>
           <dt>Route type</dt><dd>${TYPE[r.type]}. ${TYPE_NOTE[r.type]}</dd>
           <dt>Start</dt><dd>${r.start} · <a class="dir-link" id="directions" href="${directionsUrl(r)}" target="_blank" rel="noopener" aria-label="Driving directions to ${r.start}, opens in a new tab">Driving directions ↗</a> <button type="button" class="copy-coords" id="copy-coords" title="Copies the approximate trailhead latitude and longitude (sample data)" aria-label="Copy trailhead coordinates for ${r.start}">Copy coordinates</button></dd>
+          <dt>Drive</dt><dd>Seattle ${hm(r.drive.sea)} · Portland ${hm(r.drive.pdx)}</dd>
           <dt>Forecast</dt><dd><a class="dir-link" id="forecast" href="${forecastUrl(r)}" target="_blank" rel="noopener" aria-label="Check the forecast near ${r.start}, opens in a new tab">Check the forecast ↗</a></dd>
           <dt>Surface</dt><dd>${r.surface}</dd>
           <dt>Water</dt><dd>${waterLabel[r.water]}. ${r.waterNote}</dd>

@@ -617,6 +617,23 @@ test("drive origin changes the listed drive times and is remembered", async ({ p
   await expect(nums.first()).toContainText("from PDX");
 });
 
+test("drawer shows both drive times regardless of origin", async ({ page }) => {
+  await page.goto(`${PAGE}?route=iron-horse&month=any&origin=sea`);
+  const drive = page.locator("#drawer dt").filter({ hasText: /^Drive$/ }).locator("+ dd");
+  await expect(drive).toHaveText("Seattle 48m · Portland 3h 48m");
+  await expect(page.locator("#est")).toContainText("plus 48m driving each way from SEA");
+
+  for (const origin of ["pdx", "any"]) {
+    await openList(page);
+    await page.locator(`#origin button[data-v="${origin}"]`).click();
+    const toggle = page.locator("#panel-toggle");
+    if (await toggle.isVisible()) await toggle.click();
+    await expect(page.locator("#drawer")).toHaveClass(/\bopen\b/);
+    await expect(drive).toHaveText("Seattle 48m · Portland 3h 48m");
+  }
+  await expect(page.locator("#est")).toContainText("plus 48m driving each way from SEA");
+});
+
 test("route rows show drive time as hours and minutes, not decimals", async ({ page }) => {
   await page.goto(`${PAGE}?month=any`);
   await openList(page);
