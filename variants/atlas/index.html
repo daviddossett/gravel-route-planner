@@ -874,10 +874,12 @@ addEventListener("DOMContentLoaded", () => {
   const STATE_LABELS = { all: "Both", OR: "Oregon", WA: "Washington" };
   const TYPE_LABELS = { all: "Any", loop: "Loop", "out-and-back": "Out-and-back", "point-to-point": "Point-to-point" };
 
+  const normalizeSearch = (text) => text.toLowerCase().replace(/['‘’]/g, "");
+
   // `skip` placeholder
   function matches(r, skip) {
-    const q = f.q.trim().toLowerCase();
-    if (q && ![r.name, r.start, r.region, r.area, r.stop].some((t) => t && t.toLowerCase().includes(q))) return false;
+    const q = normalizeSearch(f.q.trim());
+    if (q && ![r.name, r.start, r.region, r.area, r.stop].some((t) => t && normalizeSearch(t).includes(q))) return false;
     if (f.month && !r.months.includes(f.month)) return false;
     if (skip !== "state" && f.state !== "all" && r.state !== f.state) return false;
     if (savedOnly && !saved.has(r.id)) return false;
